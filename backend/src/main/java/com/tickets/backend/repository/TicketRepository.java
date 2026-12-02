@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,4 +21,7 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
     List<Ticket> findTicketsForUpdate(UUID eventId, TicketStatus status, Pageable pageable);
 
     List<Ticket> findByPurchaseId(UUID purchaseId);
+
+    @Query("select t from Ticket t where t.purchase.id in :purchaseIds order by t.code asc")
+    List<Ticket> findByPurchaseIdIn(Collection<UUID> purchaseIds);
 }

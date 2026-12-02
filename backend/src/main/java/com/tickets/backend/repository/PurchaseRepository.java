@@ -20,6 +20,15 @@ public interface PurchaseRepository extends JpaRepository<Purchase, UUID> {
         """)
     List<Purchase> findAllByEventIdWithUser(UUID eventId);
 
+    @Query("""
+        select p from Purchase p
+        join fetch p.event e
+        join fetch e.venue v
+        where p.user.id = :userId
+        order by e.startsAt asc, p.createdAt desc
+        """)
+    List<Purchase> findAllByUserIdWithEvent(UUID userId);
+
     @Query("select coalesce(sum(p.totalAmountCents),0) from Purchase p where p.event.id = :eventId")
     Integer sumRevenueForEvent(UUID eventId);
 

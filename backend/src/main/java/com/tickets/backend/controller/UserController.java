@@ -2,8 +2,10 @@ package com.tickets.backend.controller;
 
 import com.tickets.backend.dto.user.ManagedVenueDto;
 import com.tickets.backend.dto.user.MeResponse;
+import com.tickets.backend.dto.user.MyPurchaseResponse;
 import com.tickets.backend.model.User;
 import com.tickets.backend.service.CurrentUserService;
+import com.tickets.backend.service.MyTicketsService;
 import com.tickets.backend.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,10 +21,14 @@ public class UserController {
 
     private final CurrentUserService currentUserService;
     private final UserService userService;
+    private final MyTicketsService myTicketsService;
 
-    public UserController(CurrentUserService currentUserService, UserService userService) {
+    public UserController(CurrentUserService currentUserService,
+                          UserService userService,
+                          MyTicketsService myTicketsService) {
         this.currentUserService = currentUserService;
         this.userService = userService;
+        this.myTicketsService = myTicketsService;
     }
 
     @GetMapping("/me")
@@ -41,5 +47,12 @@ public class UserController {
             managedVenues
         );
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me/purchases")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<MyPurchaseResponse>> myPurchases() {
+        User user = currentUserService.requireCurrentUser();
+        return ResponseEntity.ok(myTicketsService.getPurchasesForUser(user));
     }
 }
