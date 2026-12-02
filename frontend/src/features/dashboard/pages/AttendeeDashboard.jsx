@@ -6,22 +6,18 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  Link,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { useMemo, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../../api/client';
 import { useAuth } from '../../auth';
+import { formatCurrency } from '../../../utils/format';
 import { useEvents } from '../hooks/useEvents';
-
-function formatCurrency(cents) {
-  return Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(cents / 100);
-}
 
 export default function AttendeeDashboard() {
   const { token } = useAuth();
@@ -140,7 +136,10 @@ export default function AttendeeDashboard() {
                 {state.lastResult && (
                   <Alert severity="success" sx={{ mt: 2 }}>
                     Purchase confirmed. Ticket codes:{' '}
-                    {state.lastResult.ticketCodes.join(', ')}
+                    {state.lastResult.ticketCodes.join(', ')}.{' '}
+                    <Link component={RouterLink} to="/tickets">
+                      View in My Tickets
+                    </Link>
                   </Alert>
                 )}
                 {state.error && (

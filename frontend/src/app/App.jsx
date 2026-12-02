@@ -6,6 +6,7 @@ import {
   AdminDashboard,
   AttendeeDashboard,
   ManagerDashboard,
+  MyTicketsPage,
 } from '../features/dashboard';
 
 function ProtectedRoute({ children }) {
@@ -34,6 +35,7 @@ export default function App() {
             <Route index element={<AttendeeDashboard />} />
             <Route path="manager" element={<ManagerDashboard />} />
             <Route path="admin" element={<AdminDashboard />} />
+            <Route path="tickets" element={<MyTicketsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
