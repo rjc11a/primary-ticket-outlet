@@ -53,6 +53,18 @@ test.describe('Primary Ticket Outlet SPA', () => {
     await expect(page.getByText(/upcoming events/i)).toBeVisible();
   });
 
+  test('user can open My Tickets from the app bar', async ({ page }) => {
+    await mockLogin(page, {
+      email: 'user.e2e@example.com',
+      displayName: 'E2E User',
+      roles: ['ROLE_USER'],
+    });
+
+    await page.getByRole('button', { name: 'My Tickets' }).click();
+    await expect(page).toHaveURL(/\/tickets$/);
+    await expect(page.getByRole('heading', { name: 'My Tickets' })).toBeVisible();
+  });
+
   test('manager can switch role and see venue controls', async ({ page }) => {
     await mockLogin(page, {
       email: 'manager.e2e@example.com',

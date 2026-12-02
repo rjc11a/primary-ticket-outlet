@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AttendeeDashboard from './AttendeeDashboard';
 
@@ -55,7 +56,11 @@ describe('AttendeeDashboard', () => {
 
     const user = userEvent.setup();
 
-    render(<AttendeeDashboard />);
+    render(
+      <MemoryRouter>
+        <AttendeeDashboard />
+      </MemoryRouter>
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Jazz Night')).toBeInTheDocument();
@@ -65,6 +70,9 @@ describe('AttendeeDashboard', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Purchase confirmed/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'View in My Tickets' })
+      ).toHaveAttribute('href', '/tickets');
       expect(apiRequestMock).toHaveBeenCalledWith(
         '/events/event-1/purchase',
         expect.objectContaining({
@@ -79,7 +87,11 @@ describe('AttendeeDashboard', () => {
   it('shows an error when loading events fails', async () => {
     apiRequestMock.mockRejectedValueOnce(new Error('Network unreachable'));
 
-    render(<AttendeeDashboard />);
+    render(
+      <MemoryRouter>
+        <AttendeeDashboard />
+      </MemoryRouter>
+    );
 
     await waitFor(() => {
       expect(screen.getByText('Failed to load events')).toBeInTheDocument();
