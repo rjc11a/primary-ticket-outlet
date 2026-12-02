@@ -146,6 +146,7 @@ Testing & coverage:
 Authentication flow:
 - `POST /api/auth/mock` accepts `{ email, displayName, roles[], managedVenueIds[] }`.
 - `GET /api/me` returns user profile, roles, and managed venues.
+- `GET /api/me/purchases` returns the current user's purchases (event, venue, totals) with their ticket codes.
 
 ---
 
