@@ -17,6 +17,7 @@ function renderLayout(initialPath = '/') {
         <Route path="/" element={<DashboardLayout />}>
           <Route index element={<div>Attendee page</div>} />
           <Route path="tickets" element={<div>Tickets page</div>} />
+          <Route path="profile" element={<div>Profile page</div>} />
         </Route>
       </Routes>
     </MemoryRouter>
@@ -45,6 +46,15 @@ describe('DashboardLayout', () => {
     expect(screen.getByText('Attendee page')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'My Tickets' }));
     expect(screen.getByText('Tickets page')).toBeInTheDocument();
+  });
+
+  it('navigates to Profile from the app bar', async () => {
+    const user = userEvent.setup();
+
+    renderLayout();
+
+    await user.click(screen.getByRole('button', { name: 'Profile' }));
+    expect(screen.getByText('Profile page')).toBeInTheDocument();
   });
 
   it('keeps users with ROLE_USER on /tickets', () => {

@@ -122,4 +122,27 @@ class UserServiceTest {
         List<String> names = userService.getRoleNames(existingUser);
         assertThat(names).containsExactlyInAnyOrder("ROLE_USER", "ROLE_MANAGER");
     }
+
+    @Test
+    void updateContactInfoTrimsValuesAndSaves() {
+        when(userRepository.save(existingUser)).thenReturn(existingUser);
+
+        User result = userService.updateContactInfo(existingUser, "  1 Main St  ", " 555-123-4567 ");
+
+        assertThat(result.getAddress()).isEqualTo("1 Main St");
+        assertThat(result.getPhone()).isEqualTo("555-123-4567");
+        verify(userRepository).save(existingUser);
+    }
+
+    @Test
+    void updateContactInfoClearsBlankValues() {
+        existingUser.setAddress("Old address");
+        existingUser.setPhone("555-000-0000");
+        when(userRepository.save(existingUser)).thenReturn(existingUser);
+
+        User result = userService.updateContactInfo(existingUser, "   ", null);
+
+        assertThat(result.getAddress()).isNull();
+        assertThat(result.getPhone()).isNull();
+    }
 }

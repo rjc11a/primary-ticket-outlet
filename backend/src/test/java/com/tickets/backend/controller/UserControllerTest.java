@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -26,8 +27,13 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -72,6 +78,51 @@ class UserControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.email", is("user@example.com")))
             .andExpect(jsonPath("$.roles", containsInAnyOrder("ROLE_USER")));
+    }
+
+    @Test
+    void meIncludesContactInfo() throws Exception {
+        user.setPhone("555-123-4567");
+        user.setAddress("1 Main St, Springfield");
+        when(currentUserService.requireCurrentUser()).thenReturn(user);
+        when(userService.getRoleNames(user)).thenReturn(List.of("ROLE_USER"));
+        when(userService.getManagedVenues(user.getId())).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/me"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.phone", is("555-123-4567")))
+            .andExpect(jsonPath("$.address", is("1 Main St, Springfield")));
+    }
+
+    @Test
+    void updateProfileSavesContactInfo() throws Exception {
+        when(currentUserService.requireCurrentUser()).thenReturn(user);
+        when(userService.updateContactInfo(user, "1 Main St", "555-123-4567")).thenAnswer(invocation -> {
+            user.setAddress("1 Main St");
+            user.setPhone("555-123-4567");
+            return user;
+        });
+        when(userService.getRoleNames(user)).thenReturn(List.of("ROLE_USER"));
+        when(userService.getManagedVenues(user.getId())).thenReturn(List.of());
+
+        mockMvc.perform(put("/api/me/profile")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"address\":\"1 Main St\",\"phone\":\"555-123-4567\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.address", is("1 Main St")))
+            .andExpect(jsonPath("$.phone", is("555-123-4567")));
+
+        verify(userService).updateContactInfo(eq(user), eq("1 Main St"), eq("555-123-4567"));
+    }
+
+    @Test
+    void updateProfileRejectsInvalidPhone() throws Exception {
+        mockMvc.perform(put("/api/me/profile")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"address\":\"1 Main St\",\"phone\":\"call me\"}"))
+            .andExpect(status().isBadRequest());
+
+        verify(userService, never()).updateContactInfo(any(), any(), any());
     }
 
     @Test

@@ -59,6 +59,9 @@ export default function DashboardLayout() {
             <Button color="inherit" onClick={() => navigate('/tickets')}>
               My Tickets
             </Button>
+            <Button color="inherit" onClick={() => navigate('/profile')}>
+              Profile
+            </Button>
             <Button color="inherit" onClick={logout}>
               Sign out
             </Button>

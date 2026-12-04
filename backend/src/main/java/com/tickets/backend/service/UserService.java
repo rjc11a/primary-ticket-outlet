@@ -85,6 +85,13 @@ public class UserService {
         userRepository.save(user);
     }
 
+    @Transactional
+    public User updateContactInfo(User user, String address, String phone) {
+        user.setAddress(blankToNull(address));
+        user.setPhone(blankToNull(phone));
+        return userRepository.save(user);
+    }
+
     public List<String> getRoleNames(User user) {
         return Optional.ofNullable(user.getUserRoles())
             .orElseGet(Collections::emptySet).stream()
@@ -131,6 +138,10 @@ public class UserService {
             user.setDisplayName(displayName);
         }
         return user;
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private Optional<String> normalizeRoleName(String value) {

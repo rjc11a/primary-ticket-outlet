@@ -35,6 +35,10 @@ public class User {
 
     private String displayName;
 
+    private String phone;
+
+    private String address;
+
     @Default
     private Instant createdAt = Instant.now();
 
